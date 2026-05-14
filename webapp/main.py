@@ -18,11 +18,27 @@ class Body(BaseModel):
     length: Union[int, None] = 20
 
 
+class text(BaseModel):
+    text: str
+
+
 @app.get('/')
 def root():
     html_path = join(static_path, "index.html")
     return FileResponse(html_path)
 
+# Create a FastAPI endpoint that accepts a POST request with a JSON body containing a single field called "text" and returns a checksum of the text
+@app.post('/checksum')
+def checksum(body: text):
+    """
+    Generate a checksum of the input text. Example POST request body:
+
+    {
+        "text": "Hello, World!"
+    }
+    """
+    checksum = sum(ord(c) for c in body.text) % 256
+    return {'checksum': checksum}
 
 @app.post('/generate')
 def generate(body: Body):
@@ -35,3 +51,4 @@ def generate(body: Body):
     """
     string = base64.b64encode(os.urandom(64))[:body.length].decode('utf-8')
     return {'token': string}
+
